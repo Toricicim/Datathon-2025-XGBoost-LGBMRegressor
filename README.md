@@ -1,57 +1,57 @@
-# E-ticaret Seans Değeri Tahmin Projesi
+# E-commerce Session Value Prediction Project
 
-Bu proje, bir e-ticaret platformundaki kullanıcı seans verilerini kullanarak, her bir seansın sonunda oluşacak olan değeri (`session_value`) tahmin etmeyi amaçlayan bir makine öğrenmesi modelini içermektedir. Proje, Datathon 2025 Kaggle yarışması verileriyle geliştirilmiştir.
+This project contains a machine learning model that aims to predict the final value (`session_value`) of a user session on an e-commerce platform. The project was developed using data from the Datathon 2025 Kaggle competition.
 
-## Projenin Amacı
+## Project Goal
 
-Projenin temel hedefi, bir kullanıcının bir seans (oturum) boyunca gerçekleştirdiği `VIEW`, `ADD_CART`, `BUY` gibi davranışsal olayları analiz ederek, o seansın finansal değerini önceden tahmin eden bir regresyon modeli kurmaktır. Bu tür bir model, pazarlama kampanyalarının etkinliğini ölçmek, yüksek değerli seansları anlık olarak tespit etmek ve kullanıcı davranışlarını daha iyi anlamak için kullanılabilir.
+The primary objective of this project is to build a regression model that predicts the financial value of a user session by analyzing behavioral events such as `VIEW`, `ADD_CART`, and `BUY` that occur during that session. Such a model can be used to measure the effectiveness of marketing campaigns, identify high-value sessions in real-time, and better understand user behavior.
 
-## Uygulanan Metodoloji ve Adımlar
+## Methodology and Steps
 
-Proje, baştan sona bir veri bilimi iş akışı izlenerek yapılandırılmıştır:
+The project was structured following an end-to-end data science workflow:
 
-1.  **Veri Analizi ve Özellik Mühendisliği (Feature Engineering):**
+1.  **Data Analysis and Feature Engineering:**
 
-    - `event_time` sütunu `datetime` objesine çevrilerek zaman bazlı analizlere olanak tanındı.
-    - Her bir olay için `event_hour`, `day_of_week` gibi zaman özellikleri türetildi.
-    - Olay bazlı (`event-level`) veri seti, her bir `user_session`'ı tek bir satırda temsil edecek şekilde **özetlendi (aggregation)**. Bu süreçte şu gibi yeni özellikler oluşturuldu:
-      - Her seanstaki `VIEW`, `ADD_CART`, `BUY`, `REMOVE_CART` olaylarının toplam sayısı.
-      - Her seansın toplam süresi (`session_duration_minutes`).
-      - Seansta görüntülenen benzersiz ürün sayısı (`distinct_products_viewed`).
-      - Seansın başlangıç saati ve günün hangi bölümünde (`Sabah`, `Öğlen` vb.) başladığı.
-    - `session_duration_minutes` özelliğindeki aşırı aykırı değerler (outliers), verinin %98'lik dilimine göre `clip` metodu ile baskılandı.
-    - Oluşturulan kategorik özellikler (`session_day_of_week`, `session_day_part`), `pd.get_dummies` ile One-Hot Encoding tekniği kullanılarak sayısallaştırıldı.
+    - The `event_time` column was converted to a `datetime` object to enable time-based analysis.
+    - Time-based features such as `event_hour` and `day_of_week` were derived for each event.
+    - The event-level dataset was **aggregated** to represent each `user_session` as a single row. During this process, new features were created, such as:
+        - The total count of `VIEW`, `ADD_CART`, `BUY`, and `REMOVE_CART` events in each session.
+        - The total duration of each session (`session_duration_minutes`).
+        - The number of distinct products viewed in the session (`distinct_products_viewed`).
+        - The starting hour of the session and the corresponding part of the day (`Morning`, `Afternoon`, etc.).
+    - Extreme outliers in the `session_duration_minutes` feature were handled by clipping them at the 98th percentile of the data.
+    - Categorical features created (`session_day_of_week`, `session_day_part`) were converted to a numerical format using One-Hot Encoding (`pd.get_dummies`).
 
-2.  **Model Geliştirme ve Seçimi:**
-    - Tabular verilerdeki yüksek performansı sebebiyle **LightGBM** modeli temel (baseline) model olarak kuruldu ve **19.06 RMSE** skoru elde edildi.
-    - Alternatif olarak, sektördeki en güçlü modellerden biri olan **XGBoost** denendi ve **18.78 RMSE** skoru ile LightGBM'e göre daha iyi bir performans sergilediği gözlemlendi.
-    - XGBoost modelinin performansını daha da artırmak amacıyla `RandomizedSearchCV` ile bir **hiperparametre optimizasyonu** denemesi yapıldı. Ancak bu arama sonucunda bulunan parametrelerin, modelin varsayılan (default) ayarlarından daha iyi bir sonuç vermediği tespit edildi. Bu nedenle projeye varsayılan ayarlara sahip XGBoost modeli ile devam edildi.
+2.  **Model Development and Selection:**
+    - Due to its high performance on tabular data, a **LightGBM** model was established as the baseline, achieving an **RMSE score of 19.06**.
+    - As an alternative, **XGBoost**, one of the most powerful models in the industry, was tested and observed to perform better with an **RMSE score of 18.78**.
+    - A **hyperparameter optimization** attempt was made using `RandomizedSearchCV` to further improve the XGBoost model's performance. However, it was determined that the parameters found by this search did not yield better results than the model's default settings. Therefore, the project proceeded with the default XGBoost model.
 
-## Sonuçlar
+## Results
 
-Yapılan model karşılaştırmaları sonucunda, **XGBoost Regressor** modeli projenin en iyi modeli olarak seçilmiştir. Model, doğrulama seti üzerinde **18.78 RMSE** (Kök Ortalama Kare Hata) değerine ulaşmıştır. Bu sonuç, modelin bir seansın değerini ortalamada yaklaşık 18.78 birimlik bir hata payıyla tahmin edebildiğini göstermektedir. Modelin başarısında, özellikle seans süresi, olay sayıları ve zaman bazlı olarak türetilen özelliklerin önemli rol oynadığı düşünülmektedir.
+After comparing the models, the **XGBoost Regressor** was selected as the best model for the project. The model achieved a **Root Mean Squared Error (RMSE) of 18.78** on the validation set. This result indicates that the model can predict the value of a session with an average error of approximately 18.78 units. It is believed that the features derived from session duration, event counts, and time-based attributes played a significant role in the model's success.
 
-## Kullanılan Kütüphaneler ve Araçlar
+## Libraries and Tools Used
 
-- Python
-- Pandas & NumPy
-- Scikit-learn (`train_test_split`, `RandomizedSearchCV`, `metrics`)
-- **XGBoost & LightGBM**
-- VS Code & Jupyter Notebook
-- Kaggle API
+-   Python
+-   Pandas & NumPy
+-   Scikit-learn (`train_test_split`, `RandomizedSearchCV`, `metrics`)
+-   **XGBoost & LightGBM**
+-   VS Code & Jupyter Notebook
+-   Kaggle API
 
-## Proje Nasıl Çalıştırılır?
+## How to Run the Project
 
-1.  **Repo Klonlama:** Bu repoyu `git clone` komutu ile bilgisayarınıza indirin.
-2.  **Kütüphanelerin Yüklenmesi:** Gerekli kütüphaneleri `requirements.txt` dosyasını kullanarak yükleyin:
+1.  **Clone the Repository:** Download this repository to your local machine using the `git clone` command.
+2.  **Install Libraries:** Install the necessary libraries using the `requirements.txt` file:
     ```bash
     pip install -r requirements.txt
     ```
-3.  **Verinin İndirilmesi:** Kaggle API anahtarınızın (`kaggle.json`) kurulu olduğundan emin olun. Ardından terminal üzerinden aşağıdaki komutla yarışma verilerini `data/` klasörüne indirin:
+3.  **Download the Data:** Ensure your Kaggle API key (`kaggle.json`) is set up. Then, download the competition data into the `data/` folder using the following command in your terminal:
     ```bash
     kaggle competitions download -c datathon-2025 -p data/ --unzip
     ```
-4.  **Modelin Eğitilmesi:** `src` klasöründeki ana script'i çalıştırarak tüm veri hazırlama, model eğitme ve tahmin sürecini başlatın. İşlem tamamlandığında, projenin ana dizininde `submission_final.csv` dosyası oluşturulacaktır.
+4.  **Train the Model:** Run the main script in the `src` folder to start the entire process of data preparation, model training, and prediction. Once complete, a `submission_final.csv` file will be created in the project's root directory.
     ```bash
     python src/train.py
     ```
